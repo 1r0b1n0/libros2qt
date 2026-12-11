@@ -20,11 +20,15 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rcpputils REQUIRED)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_AUTOMOC ON)
 
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
+if(NOT QT_VERSION_MAJOR)
+  set(QT_VERSION_MAJOR 5)
+endif()
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core)
 
 include_directories(include)
@@ -35,11 +39,11 @@ target_include_directories(libros2qt PUBLIC
   "$<INSTALL_INTERFACE:include>")
 if(rclcpp_VERSION_MAJOR GREATER_EQUAL 2)
   target_compile_definitions(libros2qt PUBLIC POST_FOXY)
-  target_link_libraries(libros2qt rclcpp::rclcpp Qt${QT_VERSION_MAJOR}::Core)
+  target_link_libraries(libros2qt rclcpp::rclcpp rcpputils::rcpputils Qt${QT_VERSION_MAJOR}::Core)
 else()
   message("Using comptability mode for ROS2 Humble")
   target_link_libraries(libros2qt Qt${QT_VERSION_MAJOR}::Core)
-  ament_target_dependencies(libros2qt rclcpp)
+  ament_target_dependencies(libros2qt rclcpp rcpputils)
 endif()
 
 if(COMPILE_EXAMPLES)

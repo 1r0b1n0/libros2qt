@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
-<?xml-model href="http://download.ros.org/schema/package_format2.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
-<package format="2">
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
   <name>libros2qt</name>
   <version>0.0.0</version>
   <description>Library that merges the event loops of ROS and Qt</description>
@@ -10,6 +10,14 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
   
   <depend>rclcpp</depend>
+  <depend>rcpputils</depend>
+
+  <build_depend condition="$ROS_DISTRO == humble">qtbase5-dev</build_depend>
+  <build_export_depend condition="$ROS_DISTRO == humble">qtbase5-dev</build_export_depend>
+  <exec_depend condition="$ROS_DISTRO == humble">libqt5-core</exec_depend>
+  <build_depend condition="$ROS_DISTRO != humble">qt6-base-dev</build_depend>
+  <build_export_depend condition="$ROS_DISTRO != humble">qt6-base-dev</build_export_depend>
+  <exec_depend condition="$ROS_DISTRO != humble">libqt6-core</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

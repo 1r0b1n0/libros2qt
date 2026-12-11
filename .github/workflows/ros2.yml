@@ -1,0 +1,46 @@
+name: ROS 2 CI
+
+on:
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_and_test:
+    name: ${{ matrix.ros_distribution }}
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.docker_image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ros_distribution: humble
+            docker_image: ubuntu:jammy
+          - ros_distribution: jazzy
+            docker_image: ubuntu:noble
+          - ros_distribution: lyrical
+            docker_image: ubuntu:resolute
+          - ros_distribution: rolling
+            docker_image: ubuntu:resolute
+            use_ros2_testing: true
+    steps:
+      - name: Setup ROS 2
+        uses: ros-tooling/setup-ros@v0.7
+        with:
+          required-ros-distributions: ${{ matrix.ros_distribution }}
+          use-ros2-testing: ${{ matrix.use_ros2_testing || false }}
+
+      - name: Build and test
+        uses: ros-tooling/action-ros-ci@v0.4
+        with:
+          package-name: libros2qt
+          target-ros2-distro: ${{ matrix.ros_distribution }}
+          colcon-defaults: |
+            {
+              "build": {
+                "cmake-args": ["-DCOMPILE_EXAMPLES=ON"]
+              }
+            }
